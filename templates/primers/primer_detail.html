@@ -22,7 +22,7 @@
       <dt>Primer ID</dt>
       <dd>{{ object.primer_id }}</dd>
       <dt>Sequence</dt>
-      <dd class="sequence detail-sequence">{{ object.sequence|default:"–" }}</dd>
+      <dd>{% include "components/sequence.html" with sequence=object.sequence %}</dd>
       <dt>Length (bp)</dt>
       <dd>{{ object.length_bp|default_if_none:"–" }}</dd>
       <dt>Tm (°C)</dt>
