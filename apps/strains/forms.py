@@ -6,6 +6,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from apps.core.filters import FilterForm
+from apps.core.suggestions import used_values
 from apps.plasmids.models import Plasmid
 
 from .models import Strain, StrainPlasmid
@@ -35,6 +36,13 @@ class StrainForm(forms.ModelForm):
     - biosafety_suggestions: the list for the datalist. The input already points to
       <datalist id="strain-biosafety-options">; render it with
       {% for s in form.biosafety_suggestions %}<option value="{{ s }}">{% endfor %}.
+    - suggestions: a dict of datalist values per field, the values already used most first
+      (see apps/core/suggestions.py): `host_organism`, `culturing_medium`, `freezer_location`,
+      and `biosafety_level` (BIOSAFETY_SUGGESTIONS first). The inputs point to
+      <datalist id="strain-host-options">, "strain-medium-options", "strain-location-options"
+      and "strain-biosafety-options"; render with
+      {% for s in form.suggestions.host_organism %}<option value="{{ s }}">{% endfor %}.
+      Any other text is still accepted.
     """
 
     biosafety_suggestions = BIOSAFETY_SUGGESTIONS
@@ -62,11 +70,21 @@ class StrainForm(forms.ModelForm):
         ]
         widgets = {
             "genotype": forms.Textarea(attrs={"rows": 3}),
+            "host_organism": forms.TextInput(attrs={"list": "strain-host-options"}),
+            "culturing_medium": forms.TextInput(attrs={"list": "strain-medium-options"}),
+            "freezer_location": forms.TextInput(attrs={"list": "strain-location-options"}),
             "biosafety_level": forms.TextInput(attrs={"list": "strain-biosafety-options"}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # One query per field (see used_values).
+        self.suggestions = {
+            "host_organism": used_values(Strain, "host_organism"),
+            "culturing_medium": used_values(Strain, "culturing_medium"),
+            "freezer_location": used_values(Strain, "freezer_location"),
+            "biosafety_level": used_values(Strain, "biosafety_level", BIOSAFETY_SUGGESTIONS),
+        }
         # A strain cannot be offered as its own parent.
         parents = Strain.objects.order_by("strain_id")
         if self.instance.pk:
