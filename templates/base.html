@@ -19,7 +19,11 @@
       {% block content %}{% endblock content %}
     </main>
     <footer class="site-footer">
-      <div class="container">Strain DB · internal lab tool</div>
+      <div class="container">
+        Strain DB · internal lab tool
+        {# Hidden on screen; base.css shows it on paper so a printout says where the record lives #}
+        <p class="print-url">{{ request.build_absolute_uri }}</p>
+      </div>
     </footer>
     <script src="{% static 'js/app.js' %}" defer></script>
     {% block extra_js %}{% endblock extra_js %}
