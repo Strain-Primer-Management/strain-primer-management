@@ -2,6 +2,9 @@
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db.models import Value
+from django.db.models.functions import Lower, Replace
+from django.urls import reverse
 
 from apps.core.filters import FilterForm
 from apps.primers.models import Primer
@@ -21,9 +24,16 @@ class PlasmidForm(forms.ModelForm):
     - sequence_file and hessenbox_path are plain text boxes.
     - A plasmid_name that exists already (any capitalisation) is an error in
       form.non_field_errors (the rule is the database constraint on the model).
+    - A name that differs from ANOTHER plasmid's only in spaces (and case), e.g. "puc 19" and
+      "pUC19": allowed, but after a submit form.duplicate_warnings lists those plasmids, one
+      dict each with `message` ("Plasmid pUC19 has almost the same name."), `label` (its
+      plasmid_name) and `url` (its detail page). The plasmid being edited does not count. The
+      form only saves if the "Save anyway" box `confirm_duplicate` is ticked; otherwise the
+      error is on that field. With no duplicate the list is empty.
     """
 
     size_bp = forms.IntegerField(min_value=1, required=False, label="Size (bp)")
+    confirm_duplicate = forms.BooleanField(required=False, label="Save anyway")
 
     class Meta:
         model = Plasmid
@@ -38,6 +48,40 @@ class PlasmidForm(forms.ModelForm):
             "description",
         ]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.duplicate_warnings = []
+
+    def clean(self):
+        """Warn about other plasmids whose name differs only in spaces and case."""
+        cleaned = super().clean()
+        name = cleaned.get("plasmid_name")
+        if name:
+            # The same name in another case is already an error (model constraint), so only
+            # names that differ in their spaces are warned about here.
+            others = (
+                Plasmid.objects.annotate(
+                    name_key=Replace(Lower("plasmid_name"), Value(" "), Value(""))
+                )
+                .filter(name_key=name.lower().replace(" ", ""))
+                .exclude(plasmid_name__iexact=name)
+                .exclude(pk=self.instance.pk)
+            )
+            self.duplicate_warnings = [
+                {
+                    "message": f"Plasmid {other.plasmid_name} has almost the same name.",
+                    "label": other.plasmid_name,
+                    "url": reverse("plasmids:detail", args=[other.pk]),
+                }
+                for other in others.order_by("plasmid_name")
+            ]
+        if self.duplicate_warnings and not cleaned.get("confirm_duplicate"):
+            self.add_error(
+                "confirm_duplicate",
+                'Another plasmid has almost the same name. Tick "Save anyway" to save it anyway.',
+            )
+        return cleaned
 
 
 class PlasmidPrimerLinkForm(forms.ModelForm):
