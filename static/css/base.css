@@ -633,3 +633,50 @@ pre,
   border-radius: var(--radius-pill);
   font-size: var(--font-size-h2);
 }
+
+/* ---- Sequence display (components/sequence.html, SCRUM-149) ---- */
+
+/* The Copy button is hidden by the HTML attribute until the script shows it; without this rule
+   the .btn display would win over the attribute */
+.sequence-display [hidden] {
+  display: none;
+}
+
+.sequence-length {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Long sequences wrap inside their box, so the page never scrolls sideways */
+.sequence-text {
+  margin-bottom: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+/* The script builds one .sequence-line per 60 letters, made of .sequence-block (10 letters) */
+.sequence-block {
+  display: inline-block;
+  margin-right: 1ch;
+}
+
+/* Position of the first letter of the line; not part of the text you select */
+.sequence-line-number {
+  display: inline-block;
+  min-width: 5ch;
+  margin-right: var(--space-3);
+  color: var(--color-text-muted);
+  text-align: right;
+  user-select: none;
+}
+
+.sequence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sequence-actions .form-help {
+  margin: 0;
+}

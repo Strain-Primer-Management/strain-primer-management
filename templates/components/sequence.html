@@ -1,0 +1,21 @@
+{% comment %}
+  Sequence display component (SCRUM-149). Use it with
+  {% include "components/sequence.html" with sequence=object.sequence %}
+  `sequence` is the plain letters as stored (no spaces). An empty sequence shows a dash.
+  The server sends the plain letters, so the page works without JavaScript (selectable text and
+  the length). The small script in static/js/app.js then groups the letters in blocks of 10, adds
+  a position number per line of 60 letters on long sequences and shows the Copy button
+  (it copies the plain letters, no spaces).
+{% endcomment %}
+{% if sequence %}
+  <div class="sequence-display" data-sequence-display>
+    <p class="sequence-length">Length: {{ sequence|length }} bp</p>
+    <div class="sequence sequence-text" data-sequence-text>{{ sequence }}</div>
+    <div class="sequence-actions">
+      <button type="button" class="btn btn-secondary" data-sequence-copy hidden>Copy sequence</button>
+      <span class="form-help" role="status" data-sequence-status></span>
+    </div>
+  </div>
+{% else %}
+  –
+{% endif %}
