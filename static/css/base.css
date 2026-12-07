@@ -748,7 +748,8 @@ pre,
     break-inside: avoid;
   }
 
-  .detail-list dt {
+  /* "main" makes this beat page stylesheets that colour the field names grey and load later */
+  main .detail-list dt {
     color: var(--color-text);
   }
 
