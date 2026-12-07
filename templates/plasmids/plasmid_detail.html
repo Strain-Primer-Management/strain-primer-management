@@ -11,8 +11,10 @@
     `primer_links` (one row per linked primer with `primer`, `orientation`, `binding_position`
     and `notes`) and `strains` (the strains that carry it). Both lists are empty when nothing is
     linked. The Edit button is only shown to users with the change permission; the view itself
-    also checks it. sequence_file and hessenbox_path are plain text for now (a later ticket makes
-    them a button). SCRUM-123: users with the change permission also see the "Remove" buttons
+    also checks it. SCRUM-148: `snapgene_url` (a snapgene-open: link, or None) becomes the "Open in
+    SnapGene" button; without it, users with the change permission get a link to the edit form
+    (class form-help, so it is not printed).
+    SCRUM-123: users with the change permission also see the "Remove" buttons
     (POST to plasmids:unlink_primer) and the "add a primer" form (`link_form`, POST to
     plasmids:link_primer). A link that exists already comes back as link_form.non_field_errors.
     SCRUM-127: the Delete button (to the delete page) is only shown to users with the delete permission.
@@ -42,6 +44,17 @@
       <dd class="detail-text">{{ object.description|default:"–"|linebreaksbr }}</dd>
       {% include "components/audit_rows.html" %}
     </dl>
+    {% if snapgene_url %}
+      <a class="btn btn-primary" href="{{ snapgene_url }}">Open in SnapGene</a>
+      <p class="form-help">Opens the file from this PC's synced Hessenbox folder. The PC needs the SnapGene link setup.</p>
+    {% else %}
+      <p class="detail-empty">No sequence file stored</p>
+      {% if perms.plasmids.change_plasmid %}
+        <p class="form-help">
+          <a href="{{ edit_url }}">Add a file in the edit form</a>
+        </p>
+      {% endif %}
+    {% endif %}
     <h2>Primers</h2>
     {% if primer_links %}
       <table class="data-table">
