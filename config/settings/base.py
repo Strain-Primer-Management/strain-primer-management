@@ -143,6 +143,8 @@ MEDIA_URL = "media/"
 # Uploads (git-ignored). Where plasmid files really live is an open client question,
 # see docs/DECISIONS.md.
 MEDIA_ROOT = BASE_DIR / "media"
+# Read-only folder where SnapGene/plasmid files live (mounted by docker-compose.yml).
+PLASMID_FILES_ROOT = Path(env("PLASMID_FILES_ROOT", "/plasmid-files"))
 
 # --- Logging: everything to the console (visible with `docker compose logs -f web`) ---
 LOGGING = {

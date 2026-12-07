@@ -201,3 +201,7 @@ Stuck with Git? Run the helper: `bash tools/git-helper.sh` (Windows:
 Then: pick your ticket on the Jira board, check no other ticket lists the same files
 (`docs/TEAM.md`), and follow `CONTRIBUTING.md`. Stop with `docker compose down`. How to run the tests,
 try changes and review a teammate's branch: README → *Run it, test it, review a teammate's branch*.
+
+**Plasmid / SnapGene files:** you do **not** need the real Hessenbox/SnapGene folder on your PC.
+Docker Compose mounts an empty, git-ignored folder (`data/private/plasmid-files/`) into the
+container read-only by default, so everything starts without extra setup.
