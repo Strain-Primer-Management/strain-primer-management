@@ -680,3 +680,126 @@ pre,
 .sequence-actions .form-help {
   margin: 0;
 }
+
+/* ---- Printing (SCRUM-153) ---- */
+
+/* The address of the page, shown only on paper so a printout says where the record lives */
+.print-url {
+  display: none;
+}
+
+/* On paper: only the record. No menu, search, buttons or forms; dark text on white; sequences,
+   table rows and headings are not cut in half. Colours and sizes come from the tokens above. */
+@media print {
+  body {
+    display: block;
+    min-height: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  /* Things that only make sense on a screen */
+  .skip-link,
+  .site-header,
+  .message-area,
+  .page-actions,
+  .btn,
+  form,
+  .form-help,
+  .sequence-actions,
+  .pagination {
+    display: none;
+  }
+
+  /* The "Action" column holds only Remove buttons, so hide the whole column */
+  .data-table:has(td form) th:last-child,
+  .data-table:has(td form) td:last-child {
+    display: none;
+  }
+
+  .site-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* The white card around a record is not needed on paper */
+  .card {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .detail-list dt,
+  .detail-list dd {
+    break-inside: avoid;
+  }
+
+  .detail-list dt {
+    color: var(--color-text);
+  }
+
+  /* A block of 10 letters and a line of 60 letters are never split */
+  .sequence-block,
+  .sequence-line {
+    break-inside: avoid;
+  }
+
+  .data-table {
+    width: 100%;
+    margin-bottom: var(--space-4);
+    border-collapse: collapse;
+  }
+
+  .data-table thead {
+    display: table-header-group;
+  }
+
+  .data-table tr {
+    break-inside: avoid;
+  }
+
+  .data-table th,
+  .data-table td {
+    border-bottom: var(--border-width) solid var(--color-text-muted);
+  }
+
+  .data-table thead th,
+  .data-table tbody tr:nth-child(even) {
+    background: none;
+  }
+
+  .data-table thead th {
+    color: var(--color-text);
+  }
+
+  .site-footer {
+    border-top: var(--border-width) solid var(--color-text-muted);
+    background: none;
+  }
+
+  .site-footer .container {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .print-url {
+    display: block;
+    margin: var(--space-2) 0 0;
+    overflow-wrap: anywhere;
+    font-size: var(--font-size-sm);
+  }
+}
