@@ -4,27 +4,74 @@
 
 .duplicate-warning {
   margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
 }
 
+/* Title with a round warning badge in front of it */
 .duplicate-warning-title {
-  margin: 0 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-h3);
   font-weight: bold;
 }
 
+.duplicate-warning-title::before {
+  content: "!";
+  content: "!" / "";
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-warning);
+  color: var(--color-surface);
+  font-size: var(--font-size-h3);
+}
+
 .duplicate-warning-list {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-4);
   padding-left: var(--space-5);
 }
 
-/* The "Save anyway" row: checkbox and text side by side, the whole row is clickable */
+.duplicate-warning-list li {
+  margin-bottom: var(--space-1);
+}
+
+.duplicate-warning-list a {
+  font-weight: 600;
+}
+
+/* The "Save anyway" row: a big white button-like row, the whole row is clickable */
 .duplicate-confirm {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--font-size-h3);
   font-weight: 600;
   cursor: pointer;
 }
 
+.duplicate-confirm:hover {
+  background: var(--color-bg);
+}
+
+.duplicate-confirm input {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  accent-color: var(--color-warning);
+}
+
 .duplicate-warning .form-errors {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-base);
 }
