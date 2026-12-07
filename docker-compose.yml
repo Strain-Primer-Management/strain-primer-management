@@ -7,6 +7,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-spm}
       POSTGRES_USER: ${POSTGRES_USER:-spm}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-spm}
+      PLASMID_FILES_ROOT: /plasmid-files
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -28,6 +29,7 @@ services:
     command: sh -c "python manage.py migrate --noinput && python manage.py setup_roles && python manage.py expire_sessions && python manage.py runserver 0.0.0.0:8000"
     volumes:
       - .:/app  # your edits appear instantly, the dev server reloads by itself
+      - ${PLASMID_FILES_HOST_PATH:-./data/private/plasmid-files}:/plasmid-files:ro
     ports:
       # Localhost only: nobody else on the network can reach your dev server (and the
       # throw-away dev admin login that setup.sh / setup.ps1 create).
@@ -39,6 +41,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-spm}
       POSTGRES_USER: ${POSTGRES_USER:-spm}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-spm}
+      PLASMID_FILES_ROOT: /plasmid-files
     depends_on:
       db:
         condition: service_healthy
