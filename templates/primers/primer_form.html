@@ -15,6 +15,9 @@
     is a warning, not an error: form.duplicate_warnings fills the yellow box and the "Save anyway"
     checkbox (form.confirm_duplicate) must be ticked to save.
     Length and Tm are calculated when the primer is saved, so they are shown read-only.
+    SCRUM-152: the "Quick check" box (length, GC %, reverse complement) is hidden until
+    static/js/pages/primers-form.js shows it, so the page works without JavaScript. It is only a
+    preview; the server calculates and validates again on save.
   {% endcomment %}
   <div class="card primer-form-card">
     <h1>
@@ -37,6 +40,19 @@
         {% include "components/form_field.html" with field=form.sequence %}
         <p class="form-help">Letters A, C, G, T. 5'- and -3' are removed automatically.</p>
       </div>
+      <div class="sequence-tools" data-sequence-tools data-sequence-input="{{ form.sequence.id_for_label }}" hidden>
+        <p class="form-label">Quick check while you type</p>
+        <p class="sequence-tools-message" data-tools-message role="status"></p>
+        <dl class="detail-list">
+          <dt>Length</dt>
+          <dd data-tools-length>–</dd>
+          <dt>GC content</dt>
+          <dd data-tools-gc>–</dd>
+          <dt>Reverse complement</dt>
+          <dd class="sequence sequence-tools-revcomp" data-tools-revcomp>–</dd>
+        </dl>
+        <p class="form-help">Only a preview. The server checks and calculates again when you save. Tm is shown after saving.</p>
+      </div>
       {% include "components/form_field.html" with field=form.purpose %}
       {% include "components/datalist.html" with list_id="primer-purpose-options" values=form.suggestions.purpose %}
       {% include "components/form_field.html" with field=form.freezer_location %}
@@ -58,3 +74,6 @@
     </form>
   </div>
 {% endblock content %}
+{% block extra_js %}
+  <script src="{% static 'js/pages/primers-form.js' %}" defer></script>
+{% endblock extra_js %}
