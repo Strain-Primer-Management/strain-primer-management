@@ -11,6 +11,7 @@ from apps.core.suggestions import used_values
 from apps.primers.models import Primer
 
 from .models import Plasmid, PlasmidPrimerLink
+from .snapgene import check_relative_path
 
 
 class PlasmidForm(forms.ModelForm):
@@ -23,6 +24,9 @@ class PlasmidForm(forms.ModelForm):
     - size_bp: a whole number of at least 1 (or empty).
     - copy_number: a dropdown with the model's choices (High, Medium, Low) and an empty choice.
     - sequence_file and hessenbox_path are plain text boxes.
+    - hessenbox_path: empty, or a path inside the Hessenbox folder such as
+      "Plasmids/pEX-12.dna" (rules in snapgene.py). Backslashes typed on Windows become "/";
+      an absolute path, ".." or another file type is an error on the field.
     - A plasmid_name that exists already (any capitalisation) is an error in
       form.non_field_errors (the rule is the database constraint on the model).
     - A name that differs from ANOTHER plasmid's only in spaces (and case), e.g. "puc 19" and
@@ -63,6 +67,13 @@ class PlasmidForm(forms.ModelForm):
         self.duplicate_warnings = []
         # One query (see used_values).
         self.suggestions = {"resistance_markers": used_values(Plasmid, "resistance_markers")}
+
+    def clean_hessenbox_path(self):
+        """Turn Windows backslashes into "/", then accept only a safe path inside the folder."""
+        path = self.cleaned_data["hessenbox_path"].replace("\\", "/")
+        if path:
+            check_relative_path(path)
+        return path
 
     def clean(self):
         """Warn about other plasmids whose name differs only in spaces and case."""
