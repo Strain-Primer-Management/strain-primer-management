@@ -3,6 +3,7 @@
 {% block title %}{% if object %}Edit plasmid{% else %}Create plasmid{% endif %} · Strain DB{% endblock title %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/pages/plasmids-form.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/core-duplicate-warning.css' %}">
 {% endblock extra_css %}
 {% block content %}
   {% comment %}
@@ -11,7 +12,10 @@
     hessenbox_path, copy_number, promoter_type, description) and, on edit only, `object`.
     size_bp is a number input with min=1; copy_number is a dropdown (High, Medium, Low or empty).
     A duplicate plasmid name is not a field error: the backend puts it in form.non_field_errors,
-    shown in the red box.
+    shown in the red box. SCRUM-151: a name that differs from another plasmid only in spaces is a
+    warning, not an error: form.duplicate_warnings fills the yellow box and the "Save anyway"
+    checkbox (form.confirm_duplicate) must be ticked to save. form.suggestions.resistance_markers
+    fills the datalist of the resistance markers box.
   {% endcomment %}
   <div class="card plasmid-form-card">
     <h1>
@@ -28,9 +32,11 @@
     {% endif %}
     <form method="post">
       {% csrf_token %}
+      {% include "components/duplicate_warning.html" with warnings=form.duplicate_warnings field=form.confirm_duplicate %}
       {% include "components/form_field.html" with field=form.plasmid_name %}
       {% include "components/form_field.html" with field=form.size_bp %}
       {% include "components/form_field.html" with field=form.resistance_markers %}
+      {% include "components/datalist.html" with list_id="plasmid-markers-options" values=form.suggestions.resistance_markers %}
       {% include "components/form_field.html" with field=form.copy_number %}
       {% include "components/form_field.html" with field=form.promoter_type %}
       {% include "components/form_field.html" with field=form.sequence_file %}

@@ -3,13 +3,17 @@
 {% block title %}{% if object %}Edit primer{% else %}Create primer{% endif %} · Strain DB{% endblock title %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/pages/primers-form.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/core-duplicate-warning.css' %}">
 {% endblock extra_css %}
 {% block content %}
   {% comment %}
     Primer form, used for create and edit (SCRUM-120). Context from primers:create and
-    primers:update: `form` (primer_id, sequence, purpose, freezer_location and
-    form.purpose_suggestions for the datalist) and, on edit only, `object`. A duplicate primer ID
-    is not a field error: the backend puts it in form.non_field_errors, shown in the red box.
+    primers:update: `form` (primer_id, sequence, purpose, freezer_location, plus
+    form.suggestions.purpose and form.suggestions.freezer_location for the datalists) and, on edit
+    only, `object`. A duplicate primer ID is not a field error: the backend puts it in
+    form.non_field_errors, shown in the red box. SCRUM-151: another primer with the same sequence
+    is a warning, not an error: form.duplicate_warnings fills the yellow box and the "Save anyway"
+    checkbox (form.confirm_duplicate) must be ticked to save.
     Length and Tm are calculated when the primer is saved, so they are shown read-only.
   {% endcomment %}
   <div class="card primer-form-card">
@@ -27,16 +31,16 @@
     {% endif %}
     <form method="post">
       {% csrf_token %}
+      {% include "components/duplicate_warning.html" with warnings=form.duplicate_warnings field=form.confirm_duplicate %}
       {% include "components/form_field.html" with field=form.primer_id %}
       <div class="field-with-note">
         {% include "components/form_field.html" with field=form.sequence %}
         <p class="form-help">Letters A, C, G, T. 5'- and -3' are removed automatically.</p>
       </div>
       {% include "components/form_field.html" with field=form.purpose %}
-      <datalist id="primer-purpose-options">
-        {% for suggestion in form.purpose_suggestions %}<option value="{{ suggestion }}"></option>{% endfor %}
-      </datalist>
+      {% include "components/datalist.html" with list_id="primer-purpose-options" values=form.suggestions.purpose %}
       {% include "components/form_field.html" with field=form.freezer_location %}
+      {% include "components/datalist.html" with list_id="primer-location-options" values=form.suggestions.freezer_location %}
       {% if object %}
         <p class="form-help">
           Length: {{ object.length_bp|default_if_none:"–" }} bp · Tm: {{ object.melting_temp_tm|default_if_none:"–" }} °C

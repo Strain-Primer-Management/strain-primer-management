@@ -8,8 +8,9 @@
   {% comment %}
     Strain form, used for create and edit (SCRUM-122). Context from strains:create and
     strains:update: `form` (strain_id, host_organism, genotype, culturing_temp, culturing_medium,
-    freezer_location, biosafety_level, parent_strain and form.biosafety_suggestions for the
-    datalist) and, on edit only, `object`. A duplicate strain ID is not a field error: the backend
+    freezer_location, biosafety_level, parent_strain, plus form.suggestions.host_organism,
+    culturing_medium, freezer_location and biosafety_level for the datalists, SCRUM-151) and, on
+    edit only, `object`. A duplicate strain ID is not a field error: the backend
     puts it in form.non_field_errors, shown in the red box. The temperature input already has
     step 0.1 (Django sets it from the field's one decimal place).
   {% endcomment %}
@@ -30,14 +31,15 @@
       {% csrf_token %}
       {% include "components/form_field.html" with field=form.strain_id %}
       {% include "components/form_field.html" with field=form.host_organism %}
+      {% include "components/datalist.html" with list_id="strain-host-options" values=form.suggestions.host_organism %}
       {% include "components/form_field.html" with field=form.genotype %}
       {% include "components/form_field.html" with field=form.culturing_temp %}
       {% include "components/form_field.html" with field=form.culturing_medium %}
+      {% include "components/datalist.html" with list_id="strain-medium-options" values=form.suggestions.culturing_medium %}
       {% include "components/form_field.html" with field=form.freezer_location %}
+      {% include "components/datalist.html" with list_id="strain-location-options" values=form.suggestions.freezer_location %}
       {% include "components/form_field.html" with field=form.biosafety_level %}
-      <datalist id="strain-biosafety-options">
-        {% for suggestion in form.biosafety_suggestions %}<option value="{{ suggestion }}"></option>{% endfor %}
-      </datalist>
+      {% include "components/datalist.html" with list_id="strain-biosafety-options" values=form.suggestions.biosafety_level %}
       <div class="field-with-note">
         {% include "components/form_field.html" with field=form.parent_strain %}
         <p class="form-help">Leave it empty if this strain has no parent.</p>

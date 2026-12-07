@@ -1,0 +1,33 @@
+{% comment %}
+  Duplicate warning component (SCRUM-151): the yellow box above the fields of a record form. It
+  lists the records that look like the one being saved (with a link to each) and holds the
+  "Save anyway" checkbox. It shows only when there is something to warn about, so a form with no
+  duplicate looks as before. Put it INSIDE the <form>, because the checkbox is part of the form.
+  Use: {% include "components/duplicate_warning.html" with warnings=form.duplicate_warnings field=form.confirm_duplicate %}
+  - warnings: the backend's list; each item has `message`, `label` (the other record's name) and `url`.
+  - field: the "Save anyway" checkbox (form.confirm_duplicate). Its error ("Tick Save anyway ...")
+    is shown inside the box. The links open in a new tab so the typed form is not lost.
+  Styles: static/css/pages/core-duplicate-warning.css (load it with extra_css on the page).
+{% endcomment %}
+{% if warnings %}
+  <div class="message message-warning duplicate-warning" role="alert">
+    <p class="duplicate-warning-title">This looks like a duplicate</p>
+    <ul class="duplicate-warning-list">
+      {% for warning in warnings %}
+        <li>
+          {{ warning.message }}
+          <a href="{{ warning.url }}" target="_blank" rel="noopener">View {{ warning.label }}<span class="visually-hidden"> (opens in a new tab)</span></a>
+        </li>
+      {% endfor %}
+    </ul>
+    <label class="duplicate-confirm" for="{{ field.id_for_label }}">
+      {{ field }}
+      {{ field.label }}
+    </label>
+    {% if field.errors %}
+      <ul class="form-errors" id="{{ field.auto_id }}_error">
+        {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endif %}

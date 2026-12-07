@@ -1,0 +1,10 @@
+{% comment %}
+  Suggestion list component (SCRUM-151): an HTML <datalist> that the browser shows under a text
+  input while you type. The input stays free text: a value that is not in the list is accepted.
+  Use: {% include "components/datalist.html" with list_id="primer-purpose-options" values=form.suggestions.purpose %}
+  - list_id: the id the input already points to (its `list` attribute, set in the backend form).
+  - values: the backend's list for that field (form.suggestions.<field>), most used first.
+{% endcomment %}
+<datalist id="{{ list_id }}">
+  {% for value in values %}<option value="{{ value }}"></option>{% endfor %}
+</datalist>
