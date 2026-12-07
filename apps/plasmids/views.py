@@ -23,7 +23,11 @@ URL name -> context:
 - plasmids:detail (/plasmids/<id>/): `object` (the plasmid, all fields), `primer_links` (one row
   per primer link: `primer`, `orientation`, `binding_position`, `notes`) and `strains` (the
   strains that carry it) and `link_form` (the "add a primer" form, see below; None when the
-  user may not change plasmids). The two lists are empty when there is nothing linked. Needs
+  user may not change plasmids). The two lists are empty when there is nothing linked.
+  SnapGene (decision D26, rules in snapgene.py): `snapgene_url` is the link that opens the file
+  in SnapGene on a lab PC, e.g. "snapgene-open:Plasmids/pEX-12.dna", or None when the plasmid
+  has no (valid) hessenbox_path. `snapgene_file_found` is True when the server sees the file
+  in its copy of the folder, False when it does not, None when there is no link. Needs
   plasmids.view_plasmid.
 - plasmids:create (/plasmids/new/) and plasmids:update (/plasmids/<id>/edit/): `form` (fields
   plasmid_name, size_bp, resistance_markers, sequence_file, hessenbox_path, copy_number,
@@ -64,6 +68,7 @@ from apps.strains.models import Strain
 
 from .forms import PlasmidFilterForm, PlasmidForm, PlasmidPrimerLinkForm
 from .models import Plasmid, PlasmidPrimerLink
+from .snapgene import file_found, snapgene_url
 
 
 class IndexView(TemplateView):
@@ -93,12 +98,16 @@ class PlasmidDetailView(PermissionRequiredMixin, DetailView):
     permission_required = "plasmids.view_plasmid"
 
     def get_context_data(self, **kwargs):
-        """Add `primer_links`, `strains` (one query each) and `link_form`."""
+        """Add `primer_links`, `strains` (one query each), the SnapGene link and `link_form`."""
         context = super().get_context_data(**kwargs)
         context["primer_links"] = self.object.plasmidprimerlink_set.select_related(
             "primer"
         ).order_by("primer__primer_id", "id")
         context["strains"] = self.object.strains.order_by("strain_id")
+        context["snapgene_url"] = snapgene_url(self.object)
+        context["snapgene_file_found"] = (
+            file_found(self.object.hessenbox_path) if context["snapgene_url"] else None
+        )
         # The "add a primer" form is only for people who may change plasmids. When the link
         # view shows the page again after an error, it passes its own form (with the errors).
         if "link_form" not in context:
