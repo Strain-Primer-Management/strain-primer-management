@@ -34,7 +34,8 @@ optional) · `created_date` · `created_by`
 
 ### Plasmid
 `plasmid_name` (e.g. pEX-12) · `size_bp` (integer) · `resistance_markers` (e.g. Ampicillin) ·
-`sequence_file` (e.g. `pEX-12.dna`) · `hessenbox_path` (path inside the Hessenbox folder) ·
+`sequence_file` (e.g. `pEX-12.dna`) · `hessenbox_path` (relative path inside the synced Hessenbox
+folder using forward slashes, e.g. `Plasmids/pEX-12.dna` or `pEX-12.dna`; no leading `/` and no `..`) ·
 `copy_number` (High/Medium/Low) · `promoter_type` (e.g. T7, lac, constitutive) · `description`
 
 ### Primer (a.k.a. oligo)

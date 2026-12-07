@@ -32,6 +32,7 @@ Changing a decision needs Nour and a note here. **AI agents: do not contradict t
 | D25 | **A Git helper menu** (`tools/git-helper.sh`, and `tools/git-helper.ps1` for Windows) covers every manual Git case of this project in plain language: explains, shows the command, asks first, refuses `main`, never force-pushes, prefixes commits with the ticket, and can run the six checks. Tested with 38 scripted cases. | Stuck beginners need one place with the answers; it enforces the team rules instead of relying on memory. |
 | D24 | **The team's AI assistant is Claude Code.** The handbook and onboarding name only it, and show how to install and sign in on every system. `docs/GIT_BY_HAND.md` covers working without it. | One tool means one set of instructions that can be tested and supported. |
 | D23 | **Setup and documentation support Windows, macOS and Linux**, with one install block per system in `docs/ONBOARDING.md` and the handbook. The Jira invitation is already accepted by everyone. | The team does not share one operating system. |
+| D26 | **SnapGene "click to open" uses a custom Windows URL protocol (`.reg` file) pointing into the local synced Hessenbox/Nextcloud folder.** The app offers a downloadable admin `.reg` script (with the local synced base path configurable via admin/setup) so clicking a link in the browser auto-launches SnapGene on the lab PC. The database stores only the relative path inside that folder (`hessenbox_path`), and the plasmid form lets users pick a `.dna` file from their synced folder (without uploading it) to auto-fill `sequence_file` and `hessenbox_path` (with a manual fallback if the browser hides parent folders). | Confirmed with the Hessenbox/Nextcloud directory on the lab PC (W4-L1). Keeps file paths portable across PCs and avoids copying `.dna` files into the app. Updates W4-B1, W4-F1 and W4-L2. |
 
 ## What "hosting on a lab computer" means (for the later deployment ticket)
 
@@ -52,12 +53,6 @@ Not built yet; production settings (`config/settings/prod.py`, `requirements/pro
 
 ## Open
 
-- **SnapGene "click to open":** the files are in Hessenbox (D15), but a browser page cannot open a
-  local file, so the click mechanism needs a short spike on a lab PC. Candidates: (a) mount the
-  synced folder into the container read-only and let the app serve the `.dna` file, so a click
-  downloads it and Windows opens it in SnapGene; (b) a Nextcloud share/WebDAV link; (c) a custom URL
-  handler on each PC, only if SnapGene supports one. Option (a) looks best because the server PC
-  can have the folder (synced, or a NAS share).
 - **Claude accounts:** every teammate needs a Claude account that includes Claude Code (a paid Pro,
   Max, Team or Enterprise plan, or API/Console access). Who has what, and who pays, is not settled.
 - **Backups:** automatic backups with a manual copy by an admin are decided (client e-mail). Still
