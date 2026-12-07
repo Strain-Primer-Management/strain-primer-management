@@ -27,7 +27,10 @@ URL name -> context:
   per plasmid it carries: `plasmid`, `notes`), `parent` (the parent strain or None) and
   `children` (the strains made from it) and `link_form` (the "add a plasmid" form, see below;
   None when the user may not change strains). The lists are empty when there is nothing.
-  Needs strains.view_strain.
+  Full lineage: `ancestors` (parent first, then grandparent, ...) and `descendants` (children,
+  grandchildren, ... in tree order: each strain right after its parent). Both are lists of
+  {`strain`, `depth`}; depth 1 = parent or child. At most 20 generations each way; empty when
+  there is none. Needs strains.view_strain.
 - strains:create (/strains/new/) and strains:update (/strains/<id>/edit/): `form` (fields
   strain_id, host_organism, genotype, culturing_temp, culturing_medium, freezer_location,
   biosafety_level, parent_strain; plus `form.biosafety_suggestions`) and, on update only,
@@ -96,7 +99,7 @@ class StrainListView(RecordListView):
 
 
 class StrainDetailView(PermissionRequiredMixin, DetailView):
-    """One strain, its plasmids, its parent and its children."""
+    """One strain, its plasmids, its parent and children, and its full lineage."""
 
     model = Strain
     permission_required = "strains.view_strain"
@@ -106,13 +109,15 @@ class StrainDetailView(PermissionRequiredMixin, DetailView):
         return super().get_queryset().select_related("parent_strain")
 
     def get_context_data(self, **kwargs):
-        """Add `plasmid_links`, `parent`, `children` and `link_form`."""
+        """Add `plasmid_links`, `parent`, `children`, `ancestors`, `descendants`, `link_form`."""
         context = super().get_context_data(**kwargs)
         context["plasmid_links"] = self.object.strainplasmid_set.select_related("plasmid").order_by(
             "plasmid__plasmid_name", "id"
         )
         context["parent"] = self.object.parent_strain
         context["children"] = self.object.child_strains.order_by("strain_id")
+        context["ancestors"] = self.object.ancestors()
+        context["descendants"] = self.object.descendants()
         # The "add a plasmid" form is only for people who may change strains. When the link
         # view shows the page again after an error, it passes its own form (with the errors).
         if "link_form" not in context:

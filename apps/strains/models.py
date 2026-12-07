@@ -7,6 +7,9 @@ from apps.core.filters import search_words
 from apps.core.models import AuditedModel
 from apps.plasmids.models import Plasmid
 
+# How many generations up (ancestors) or down (descendants) the lineage is followed.
+MAX_LINEAGE_DEPTH = 20
+
 
 class StrainQuerySet(models.QuerySet):
     """The search and filter questions for strains. Each one ignores an empty value."""
@@ -95,6 +98,58 @@ class Strain(AuditedModel):
 
     def __str__(self):
         return self.strain_id
+
+    def ancestors(self):
+        """
+        The parent, grandparent, ... of this strain, nearest first: [{"strain", "depth"}, ...].
+
+        depth 1 is the parent. Stops after MAX_LINEAGE_DEPTH generations, and stops cleanly
+        at a strain seen before, so a loop in bad data cannot hang the page.
+        One query per generation (none for the parent if it was loaded with select_related).
+        """
+        result = []
+        seen = {self.pk}
+        strain = self.parent_strain
+        depth = 1
+        while strain is not None and strain.pk not in seen and depth <= MAX_LINEAGE_DEPTH:
+            result.append({"strain": strain, "depth": depth})
+            seen.add(strain.pk)
+            strain = strain.parent_strain
+            depth += 1
+        return result
+
+    def descendants(self):
+        """
+        The strains made from this one, their children, ...: [{"strain", "depth"}, ...].
+
+        Tree order: each strain comes right after its parent, children sorted by strain_id;
+        depth 1 is a child. Loaded one generation per query (at most MAX_LINEAGE_DEPTH + 1
+        queries); a strain seen before is skipped, so a loop in bad data cannot hang the page.
+        """
+        children_of = {}  # parent pk -> list of its child strains
+        seen = {self.pk}
+        generation = [self.pk]
+        for _ in range(MAX_LINEAGE_DEPTH):
+            children = list(
+                Strain.objects.filter(parent_strain__in=generation)
+                .exclude(pk__in=seen)
+                .order_by("strain_id")
+            )
+            if not children:
+                break
+            for child in children:
+                children_of.setdefault(child.parent_strain_id, []).append(child)
+                seen.add(child.pk)
+            generation = [child.pk for child in children]
+
+        # Walk the tree depth-first with a stack (reversed, so the first child comes out first).
+        result = []
+        stack = [(child, 1) for child in reversed(children_of.get(self.pk, []))]
+        while stack:
+            strain, depth = stack.pop()
+            result.append({"strain": strain, "depth": depth})
+            stack.extend((child, depth + 1) for child in reversed(children_of.get(strain.pk, [])))
+        return result
 
 
 class StrainPlasmid(AuditedModel):
