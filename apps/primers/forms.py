@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.urls import reverse
 
 from apps.core.filters import FilterForm
+from apps.core.suggestions import used_values
 
 from .models import Primer
 from .sequence import clean_sequence as clean_bases
@@ -33,6 +34,12 @@ class PrimerForm(forms.ModelForm):
       ("Primer P-017 has the same sequence."), `label` (its primer_id) and `url` (its detail
       page). The form only saves if the "Save anyway" box `confirm_duplicate` is ticked;
       otherwise the error is on that field. With no duplicate the list is empty.
+    - suggestions: a dict of datalist values per field, the values already used most first
+      (see apps/core/suggestions.py): `purpose` (PURPOSE_SUGGESTIONS first) and
+      `freezer_location`. The inputs point to <datalist id="primer-purpose-options"> and
+      "primer-location-options"; render with
+      {% for s in form.suggestions.purpose %}<option value="{{ s }}">{% endfor %}.
+      Any other text is still accepted.
     """
 
     purpose_suggestions = PURPOSE_SUGGESTIONS
@@ -45,6 +52,7 @@ class PrimerForm(forms.ModelForm):
         widgets = {
             "sequence": forms.Textarea(attrs={"rows": 3}),
             "purpose": forms.TextInput(attrs={"list": "primer-purpose-options"}),
+            "freezer_location": forms.TextInput(attrs={"list": "primer-location-options"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -52,6 +60,11 @@ class PrimerForm(forms.ModelForm):
         # The model allows an empty sequence (rows may be imported without one); this form does not.
         self.fields["sequence"].required = True
         self.duplicate_warnings = []
+        # One query per field (see used_values).
+        self.suggestions = {
+            "purpose": used_values(Primer, "purpose", PURPOSE_SUGGESTIONS),
+            "freezer_location": used_values(Primer, "freezer_location"),
+        }
 
     def clean_sequence(self):
         """Return the cleaned letters, or an error if a letter is not allowed or nothing is left."""

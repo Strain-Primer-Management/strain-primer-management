@@ -7,6 +7,7 @@ from django.db.models.functions import Lower, Replace
 from django.urls import reverse
 
 from apps.core.filters import FilterForm
+from apps.core.suggestions import used_values
 from apps.primers.models import Primer
 
 from .models import Plasmid, PlasmidPrimerLink
@@ -30,6 +31,11 @@ class PlasmidForm(forms.ModelForm):
       plasmid_name) and `url` (its detail page). The plasmid being edited does not count. The
       form only saves if the "Save anyway" box `confirm_duplicate` is ticked; otherwise the
       error is on that field. With no duplicate the list is empty.
+    - suggestions: a dict of datalist values per field, the values already used most first
+      (see apps/core/suggestions.py): `resistance_markers`. The input points to
+      <datalist id="plasmid-markers-options">; render with
+      {% for s in form.suggestions.resistance_markers %}<option value="{{ s }}">{% endfor %}.
+      Any other text is still accepted.
     """
 
     size_bp = forms.IntegerField(min_value=1, required=False, label="Size (bp)")
@@ -47,11 +53,16 @@ class PlasmidForm(forms.ModelForm):
             "promoter_type",
             "description",
         ]
-        widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 4}),
+            "resistance_markers": forms.TextInput(attrs={"list": "plasmid-markers-options"}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.duplicate_warnings = []
+        # One query (see used_values).
+        self.suggestions = {"resistance_markers": used_values(Plasmid, "resistance_markers")}
 
     def clean(self):
         """Warn about other plasmids whose name differs only in spaces and case."""
