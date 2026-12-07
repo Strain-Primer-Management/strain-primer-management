@@ -1,0 +1,45 @@
+/* Lineage section of the strain detail page (templates/strains/lineage.html). Colours and spacing
+   come from the tokens in base.css; only what is unique to this section is here. */
+
+/* Space above the heading: without it, it touches the "Add plasmid" button. */
+.lineage-heading {
+  margin-top: var(--space-5);
+}
+
+.lineage {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.lineage li {
+  padding: var(--space-1) var(--space-2);
+}
+
+/* The strain of this page. The text "(this strain)" marks it too, not only the colour. */
+.lineage-current {
+  border-left: var(--accent-bar) solid var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+/* Descendants: one step to the right per generation. The backend stops at 20 generations. */
+.lineage-depth-1 { margin-left: calc(var(--space-5) * 1); }
+.lineage-depth-2 { margin-left: calc(var(--space-5) * 2); }
+.lineage-depth-3 { margin-left: calc(var(--space-5) * 3); }
+.lineage-depth-4 { margin-left: calc(var(--space-5) * 4); }
+.lineage-depth-5 { margin-left: calc(var(--space-5) * 5); }
+.lineage-depth-6 { margin-left: calc(var(--space-5) * 6); }
+.lineage-depth-7 { margin-left: calc(var(--space-5) * 7); }
+.lineage-depth-8 { margin-left: calc(var(--space-5) * 8); }
+.lineage-depth-9 { margin-left: calc(var(--space-5) * 9); }
+.lineage-depth-10 { margin-left: calc(var(--space-5) * 10); }
+.lineage-depth-11 { margin-left: calc(var(--space-5) * 11); }
+.lineage-depth-12 { margin-left: calc(var(--space-5) * 12); }
+.lineage-depth-13 { margin-left: calc(var(--space-5) * 13); }
+.lineage-depth-14 { margin-left: calc(var(--space-5) * 14); }
+.lineage-depth-15 { margin-left: calc(var(--space-5) * 15); }
+.lineage-depth-16 { margin-left: calc(var(--space-5) * 16); }
+.lineage-depth-17 { margin-left: calc(var(--space-5) * 17); }
+.lineage-depth-18 { margin-left: calc(var(--space-5) * 18); }
+.lineage-depth-19 { margin-left: calc(var(--space-5) * 19); }
+.lineage-depth-20 { margin-left: calc(var(--space-5) * 20); }

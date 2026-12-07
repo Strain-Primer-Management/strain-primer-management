@@ -1,0 +1,25 @@
+{% comment %}
+  The family tree of a strain as one list (SCRUM-150), included by strain_detail.html.
+  Context from strains:detail: `object` (the strain), `ancestors` (nearest first, so they are
+  reversed here to show the oldest first) and `descendants` (tree order); both are lists of
+  {`strain`, `depth`}. The indentation of a descendant comes from its depth (1 to 20).
+{% endcomment %}
+<ul class="lineage">
+  {% for row in ancestors reversed %}
+    <li>
+      <a href="{% url 'strains:detail' row.strain.pk %}">{{ row.strain }}</a>
+    </li>
+  {% empty %}
+    <li class="detail-empty">No parent</li>
+  {% endfor %}
+  <li class="lineage-current" aria-current="page">
+    <strong>{{ object }}</strong> (this strain)
+  </li>
+  {% for row in descendants %}
+    <li class="lineage-depth-{{ row.depth }}">
+      <a href="{% url 'strains:detail' row.strain.pk %}">{{ row.strain }}</a>
+    </li>
+  {% empty %}
+    <li class="detail-empty">No child strains</li>
+  {% endfor %}
+</ul>
